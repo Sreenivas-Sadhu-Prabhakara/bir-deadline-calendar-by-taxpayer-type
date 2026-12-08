@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>BIR deadline calendar by taxpayer type · Open MSME</title>
+  <meta name="description" content="Pick your taxpayer profile and eFPS group and get a clean year calendar of exactly your BIR forms and due dates, with weekends and holidays already rolled forward. Free, runs in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="BIR deadline calendar by taxpayer type · Open MSME">
+  <meta property="og:description" content="Your BIR forms and due dates for the year: 8% self-employed, VAT, non-VAT percentage tax or corporation, with eFPS staggered filing.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">BIR calendar</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Tax · Philippines</div>
+        <h1>BIR deadline calendar by taxpayer type</h1>
+        <p class="lede">Pick your profile and filing channel and get one clean year of exactly your BIR forms and due dates — weekends and holidays already rolled to the next working day.</p>
+        <div class="who">
+          <span class="pill">Self-employed &amp; professionals</span>
+          <span class="pill">Small corporations &amp; partnerships</span>
+          <span class="pill">Bookkeepers</span>
+          <span class="pill reg">eFPS groups A–E</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="cols calc">
+        <section class="card" aria-labelledby="h-profile">
+          <h2 id="h-profile">Your profile</h2>
+
+          <div class="field">
+            <label for="profile">Taxpayer type</label>
+            <select id="profile"></select>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="year">Calendar year</label>
+              <input type="number" id="year" step="1" inputmode="numeric" aria-describedby="year-err">
+              <p class="err" id="year-err" role="alert"></p>
+            </div>
+            <div class="field" id="fy-field">
+              <label for="fy">Accounting year ends in <span class="hint">corporations</span></label>
+              <select id="fy"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="channel">How you file <span class="hint">eFPS filers are staggered by industry group</span></label>
+            <select id="channel" aria-describedby="group-hint"></select>
+            <p class="small" id="group-hint"></p>
+          </div>
+
+          <fieldset class="checks">
+            <legend>Do you also withhold tax?</legend>
+            <label class="chk"><input type="checkbox" id="employees"> <span>I have employees <span class="hint">adds 1601-C, 1604-C and Form 2316</span></span></label>
+            <label class="chk"><input type="checkbox" id="expanded"> <span>I withhold on rent, professional fees or other payments to suppliers <span class="hint">adds 0619-E, 1601-EQ, 1604-E and Form 2307</span></span></label>
+          </fieldset>
+
+          <details class="hol">
+            <summary>Holidays for <span id="hol-year"></span> <span class="hint">check the year's proclamations</span></summary>
+            <p class="small">A deadline that lands on a Saturday, Sunday or one of these days moves to the next working day. The list starts with the holidays that fall on the same date every year. Add the ones proclaimed each year — Eid'l Fitr, Eid'l Adha, Chinese New Year, Black Saturday, local holidays — and remove any that were moved. One per line: <code>YYYY-MM-DD name</code>.</p>
+            <label class="sr" for="holidays">Holiday list</label>
+            <textarea id="holidays" rows="9" spellcheck="false" aria-describedby="hol-err"></textarea>
+            <p class="err" id="hol-err" role="alert"></p>
+            <div class="btnrow">
+              <button class="btn ghost" id="hol-reset" type="button">Reset holidays to defaults</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="card sticky" aria-labelledby="h-glance">
+          <h2 id="h-glance">Your year at a glance</h2>
+          <div class="result-primary" aria-live="polite">
+            <div class="k" id="next-k">Next deadline</div>
+            <div class="v" id="next-v">—</div>
+            <div class="sub" id="next-sub">—</div>
+          </div>
+
+          <table class="breakdown" id="summary">
+            <thead><tr><th>Form</th><th>What it is</th><th class="num">Times</th></tr></thead>
+            <tbody></tbody>
+          </table>
+
+          <div class="btnrow">
+            <button class="btn primary" id="ics" type="button">Add to my calendar (.ics)</button>
+            <button class="btn ghost" id="print" type="button">Print / Save PDF</button>
+          </div>
+          <p class="small copied" id="ics-msg" role="status"></p>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="h-cal">
+        <h2 id="h-cal">Your BIR calendar</h2>
+        <p class="caption" id="caption"></p>
+        <div class="legend" aria-hidden="true">
+          <span class="li"><span class="sw income"></span>Income tax</span>
+          <span class="li"><span class="sw business"></span>VAT / percentage tax</span>
+          <span class="li"><span class="sw withholding"></span>Withholding remittance</span>
+          <span class="li"><span class="sw info"></span>Information return / certificate</span>
+        </div>
+        <div class="months" id="months"></div>
+      </section>
+
+      <section class="prose">
+        <h2>How the dates are worked out</h2>
+        <p>Every date comes from a rule, not a typed-in table, so the calendar works for any year from 2024 and for corporations on a fiscal year. Each rule gives a <strong>statutory date</strong>; if that date is a Saturday, Sunday or a listed holiday, the calendar shows the <strong>next working day</strong> and tells you what it moved from.</p>
+
+        <div class="scrollx">
+          <table class="breakdown rules">
+            <thead><tr><th>Form</th><th>Statutory date</th><th>Basis</th></tr></thead>
+            <tbody>
+              <tr><td>1701Q</td><td>15 May, 15 August, 15 November</td><td>NIRC Sec. 74, as amended by RA 10963 (TRAIN)</td></tr>
+              <tr><td>1701A / 1701</td><td>15 April of the following year</td><td>NIRC Sec. 51</td></tr>
+              <tr><td>1702Q</td><td>60 days after the close of each of the first three quarters</td><td>NIRC Sec. 77</td></tr>
+              <tr><td>1702-RT / EX / MX</td><td>15th day of the 4th month after the close of the taxable year</td><td>NIRC Sec. 77</td></tr>
+              <tr><td>2550Q</td><td>25th day after the close of each taxable quarter</td><td>NIRC Sec. 114, as amended by RA 10963</td></tr>
+              <tr><td>2551Q</td><td>25th day after the close of each taxable quarter</td><td>NIRC Sec. 128, as amended by RA 10963</td></tr>
+              <tr><td>SLSP</td><td>25th day after the quarter (30th for eFPS filers)</td><td>RR 16-2005, as amended by RR 1-2012</td></tr>
+              <tr><td>1601-C, 0619-E</td><td>10th of the following month; eFPS e-filing on the 11th (Group E) to the 15th (Group A), e-payment by the 15th</td><td>RR 2-98, as amended by RR 11-2018; RR 26-2002</td></tr>
+              <tr><td>1601-EQ</td><td>Last day of the month after each calendar quarter</td><td>NIRC Sec. 58, as amended by RA 10963</td></tr>
+              <tr><td>2307</td><td>20th day after each calendar quarter</td><td>RR 2-98, as amended</td></tr>
+              <tr><td>1604-C, 2316</td><td>31 January (2316 copies to the BIR by 28 February)</td><td>RR 2-98, as amended by RR 11-2018</td></tr>
+              <tr><td>1604-E</td><td>1 March</td><td>RR 2-98, as amended by RR 11-2018</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Which profile is mine?</h2>
+        <p><strong>8% option</strong> — self-employed people and professionals whose gross sales or receipts stay within the VAT threshold may choose a flat 8% income tax in place of both the graduated rates and the percentage tax (NIRC Sec. 24(A) and Sec. 116, as amended by TRAIN; RR 8-2018). They file income tax returns only, so no 2551Q appears. <strong>Non-VAT, percentage tax</strong> — the same taxpayers who stay on graduated rates, and non-VAT corporations, also file 2551Q each quarter. <strong>VAT-registered</strong> — file 2550Q each quarter instead, plus the summary lists of sales and purchases.</p>
+        <p>Your Certificate of Registration (Form 2303) lists the tax types you are registered for. If it lists a tax type this page does not cover, the calendar here is not complete for you.</p>
+
+        <details class="assumptions">
+          <summary>Assumptions &amp; limits</summary>
+          <p>The rules are the ones in force from taxable year 2024: VAT and percentage tax are filed quarterly only (the monthly VAT declaration is no longer required from 2023), and the annual registration fee (Form 0605) no longer exists after RA 11976, the Ease of Paying Taxes Act. Years before 2024 are refused instead of guessed.</p>
+          <p>Individuals are always on the calendar year. For a corporation on a fiscal year, income tax, VAT and percentage tax follow its fiscal quarters; withholding returns always follow calendar months and quarters.</p>
+          <p>eFPS staggering applies to the monthly withholding remittances (1601-C, 0619-E). The industry list shown for each group is indicative only — your eFPS enrolment and RR 26-2002 decide your group.</p>
+          <p>For an eFPS filer whose fiscal quarter ends in January, the SLSP date is shown as the last day of February because that month has no 30th — confirm with your RDO.</p>
+          <p>The BIR can extend a deadline by circular (system downtime, typhoons, earthquakes). Extensions are not known to this page: add the affected day to the holiday list to model one, or simply follow the circular.</p>
+          <p>Nothing is sent anywhere. Your choices and holiday edits are saved only in this browser.</p>
+        </details>
+
+        <div class="note">A planning aid, not tax advice. Confirm each date against the current BIR tax calendar and your Certificate of Registration before relying on it.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/bir.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

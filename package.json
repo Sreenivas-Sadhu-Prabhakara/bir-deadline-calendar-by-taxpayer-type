@@ -1,0 +1,6 @@
+{
+  "name": "bir-deadline-calendar-by-taxpayer-type",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
