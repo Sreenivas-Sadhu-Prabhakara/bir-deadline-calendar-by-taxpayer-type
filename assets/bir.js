@@ -176,9 +176,11 @@
     /* monthly withholding remittance for month (y, m): due in the following month */
     function staggered(form, title, y, m) {
       var period = MONTHS[m - 1] + " " + y, dec = form === "1601-C" && m === 12;
-      if (!eFPS) return add(form, title, "withholding", period, iso(y, m + 1, dec ? DEC_1601C_DAY : MANUAL_DAY));
+      if (!eFPS) return add(form, title, "withholding", period, iso(y, m + 1, dec ? DEC_1601C_DAY : MANUAL_DAY),
+        dec ? { note: "The December return is due on 15 January, not the 10th." } : null);
       add(form, title, "withholding", period, iso(y, m + 1, GROUP_DAY[c.channel]),
-        { payBy: nextWorkingDay(iso(y, m + 1, dec ? DEC_1601C_EFPS_PAY_DAY : EFPS_PAY_DAY), c.holidays), note: "eFPS Group " + c.channel + " e-filing date." });
+        { payBy: nextWorkingDay(iso(y, m + 1, dec ? DEC_1601C_EFPS_PAY_DAY : EFPS_PAY_DAY), c.holidays),
+          note: "eFPS Group " + c.channel + " e-filing date." + (dec ? " The December return is e-paid by 20 January, not the 15th." : "") });
     }
     /* quarter k (1-4) of the taxable year ending in month c.fy of year fyYear: its last day */
     function quarterEnd(fyYear, k) { return monthEnd(fyYear, c.fy - 12 + 3 * k); }
