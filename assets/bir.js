@@ -112,6 +112,12 @@
      group. e-Payment for every group is due on the 15th. Non-eFPS filers file and pay by the 10th. */
   var GROUP_DAY = { A: 15, B: 14, C: 13, D: 12, E: 11 };
   var MANUAL_DAY = 10, EFPS_PAY_DAY = 15;
+  /* December 1601-C only (not 0619-E, which has no December return): non-eFPS filers file and pay
+     by 15 January; eFPS groups e-file on their usual group day and e-pay by 20 January.
+     Source: Forvis Mazars January 2026 tax calendar,
+     https://www.forvismazars.com/ph/en/insights/tax-deadlines/january-2026-tax-calendar
+     (checked 22 December 2026; the same 20 January pay date appears in the 2024-2026 calendars). */
+  var DEC_1601C_DAY = 15, DEC_1601C_EFPS_PAY_DAY = 20;
   var CHANNELS = [
     { key: "manual", label: "Not on eFPS (eBIRForms / manual)" },
     { key: "A", label: "eFPS — Group A" },
@@ -169,10 +175,10 @@
     }
     /* monthly withholding remittance for month (y, m): due in the following month */
     function staggered(form, title, y, m) {
-      var period = MONTHS[m - 1] + " " + y;
-      if (!eFPS) return add(form, title, "withholding", period, iso(y, m + 1, MANUAL_DAY));
+      var period = MONTHS[m - 1] + " " + y, dec = form === "1601-C" && m === 12;
+      if (!eFPS) return add(form, title, "withholding", period, iso(y, m + 1, dec ? DEC_1601C_DAY : MANUAL_DAY));
       add(form, title, "withholding", period, iso(y, m + 1, GROUP_DAY[c.channel]),
-        { payBy: nextWorkingDay(iso(y, m + 1, EFPS_PAY_DAY), c.holidays), note: "eFPS Group " + c.channel + " e-filing date." });
+        { payBy: nextWorkingDay(iso(y, m + 1, dec ? DEC_1601C_EFPS_PAY_DAY : EFPS_PAY_DAY), c.holidays), note: "eFPS Group " + c.channel + " e-filing date." });
     }
     /* quarter k (1-4) of the taxable year ending in month c.fy of year fyYear: its last day */
     function quarterEnd(fyYear, k) { return monthEnd(fyYear, c.fy - 12 + 3 * k); }

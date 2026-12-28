@@ -49,9 +49,9 @@ button:focus-visible, summary:focus-visible, a:focus-visible, .chk input:focus-v
 .dl .period { font-size:.82rem; color:var(--ink-2); }
 .dl .title { font-size:.78rem; color:var(--ink-3); margin-top:2px; }
 .dl .flag { display:inline-block; font-size:.72rem; margin:4px 6px 0 0; padding:1px 7px; border-radius:999px; border:1px solid var(--line-2); color:var(--ink-2); background:var(--surface-2); }
-.dl .flag.moved { border-color:color-mix(in srgb,var(--warn) 50%,var(--line)); color:var(--warn); }
+.dl .flag.moved { border-color:color-mix(in srgb,var(--warn) 50%,var(--line)); color:var(--warn); background:var(--surface); }
 .dl .more { font-size:.76rem; color:var(--ink-3); margin-top:4px; }
-.dl.past { opacity:.7; }
+.dl.past .when b, .dl.past .form { color:var(--ink-3); } /* dimmed by colour, not opacity: opacity fails contrast on the small text */
 .dl.next { box-shadow:0 0 0 2px var(--tool); }
 .dl.next .when b { color:var(--tool-text); }
 

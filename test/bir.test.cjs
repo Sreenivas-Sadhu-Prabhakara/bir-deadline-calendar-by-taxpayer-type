@@ -106,13 +106,15 @@ test("individuals ignore a fiscal year-end month", () => {
   assert.deepEqual(rows({ profile: "indPT", year: 2026, fyEndMonth: 6 }), rows({ profile: "indPT", year: 2026 }));
 });
 
-test("withholding on compensation, non-eFPS: 10th of the following month", () => {
+test("withholding on compensation, non-eFPS: 10th of the following month, December on 15 January", () => {
   const c = cal({ profile: "ind8", year: 2026, employees: true });
   const w = c.filter((e) => e.form === "1601-C");
   assert.equal(w.length, 12);
   assert.equal(w[0].period, "December 2025");
-  assert.equal(w[0].statutory, "2026-01-10");
-  assert.equal(w[0].due, "2026-01-12"); // 10 January 2026 is a Saturday
+  assert.equal(w[0].statutory, "2026-01-15"); // December return: 15 January, not the 10th
+  assert.equal(w[0].due, "2026-01-15");
+  assert.equal(find(c, "1601-C", "November 2026").statutory, "2026-12-10"); // last month on the 10th
+  assert.equal(find(cal({ profile: "ind8", year: 2027, employees: true }), "1601-C", "December 2026").due, "2027-01-15");
   // published May 2026 calendar: non-eFPS 1601-C for April falls on Sunday 10 May
   assert.equal(find(c, "1601-C", "April 2026").due, "2026-05-11");
   assert.equal(w.every((e) => e.payBy === null), true);
@@ -128,6 +130,14 @@ test("eFPS staggered filing: Group E 11th to Group A 15th, e-payment on the 15th
   assert.deepEqual(["E", "D", "C", "B", "A"].map((g) => due(g).due),
     ["2024-12-11", "2024-12-12", "2024-12-13", "2024-12-16", "2024-12-16"]);
   assert.equal(due("E").payBy, "2024-12-16");
+  // December 1601-C: group e-filing days unchanged, e-payment by 20 January (Jan 2026 calendar)
+  const dec = (g) => find(cal({ profile: "corpVAT", year: 2026, channel: g, employees: true }), "1601-C", "December 2025");
+  assert.deepEqual(["E", "D", "C", "B", "A"].map((g) => dec(g).statutory),
+    ["2026-01-11", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15"]);
+  assert.deepEqual(["E", "A"].map((g) => dec(g).payBy), ["2026-01-20", "2026-01-20"]);
+  // 0619-E has no December return; its months keep the 10th / 15th pay day
+  const e = cal({ profile: "corpVAT", year: 2026, channel: "B", expanded: true }).filter((x) => x.form === "0619-E");
+  assert.equal(e.every((x) => !/^December/.test(x.period) && +x.payBy.slice(8) >= 15 && +x.payBy.slice(8) <= 17), true);
   // quarterly and annual returns are not staggered
   const pick = (g) => cal({ profile: "corpVAT", year: 2025, channel: g }).filter((e) => e.form !== "SLSP").map((e) => e.due + e.form);
   assert.deepEqual(pick("C"), pick("manual"));

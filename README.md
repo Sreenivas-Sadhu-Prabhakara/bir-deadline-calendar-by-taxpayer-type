@@ -50,6 +50,7 @@ the bookkeepers who keep several of them compliant.
 | 2551Q — quarterly percentage tax | 25th day after the close of each taxable quarter | NIRC Sec. 128, as amended by RA 10963 |
 | SLSP — summary lists of sales and purchases | 25th day after the quarter; 30th for eFPS filers | RR 16-2005, as amended by RR 1-2012 |
 | 1601-C, 0619-E — monthly withholding remittances | 10th of the following month; eFPS e-filing on the 11th (Group E), 12th (D), 13th (C), 14th (B), 15th (A), e-payment by the 15th | RR 2-98, as amended by RR 11-2018; RR 26-2002 (staggered filing) |
+| 1601-C for December | 15 January (non-eFPS, file and pay); eFPS e-filing on the usual group day (11th to 15th January), e-payment by 20 January | [Forvis Mazars, January 2026 tax calendar](https://www.forvismazars.com/ph/en/insights/tax-deadlines/january-2026-tax-calendar), checked 22 December 2026 |
 | 1601-EQ — quarterly expanded withholding, with QAP | Last day of the month after each calendar quarter | NIRC Sec. 58, as amended by RA 10963 |
 | 2307 — certificates to payees | 20th day after each calendar quarter | RR 2-98, as amended |
 | 1604-C and Form 2316 to employees | 31 January; 2316 copies to the BIR by 28 February | RR 2-98, as amended by RR 11-2018 |
